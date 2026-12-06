@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000">
 <title>خط النار</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Segoe UI",Tahoma,sans-serif;user-select:none}
@@ -19,15 +20,55 @@ button{font:inherit;font-size:26px;font-weight:bold;padding:12px 50px;background
 button:hover{background:#dc5720}
 button:active{transform:translateY(3px);box-shadow:0 2px 0 #6d2208}
 .best{margin-top:18px;font-size:16px;opacity:.7}
+
+/* ===== mobile ===== */
+html,body{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#touchUI{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}
+body.touch #touchUI.on{display:block}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-weight:bold;font-size:clamp(11px,2.6vh,16px);line-height:1.1;text-align:center;background:rgba(20,20,20,.38);border:2px solid rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.3);backdrop-filter:blur(2px);touch-action:none;user-select:none}
+.tb.down{background:rgba(255,160,40,.55);border-color:#ffd27a;transform:scale(.94)}
+.tb i{font-style:normal;font-size:1.7em;line-height:1}
+#tFire{width:25vh;height:25vh;right:max(3vw,env(safe-area-inset-right));bottom:17vh;background:rgba(190,40,20,.5);border-color:rgba(255,200,170,.8);font-size:clamp(14px,3.4vh,20px)}
+#tRocket{width:15vh;height:15vh;right:calc(max(3vw,env(safe-area-inset-right)) + 28vh);bottom:13vh}
+#tZoom{width:14vh;height:14vh;right:calc(max(3vw,env(safe-area-inset-right)) + 2vh);bottom:46vh}
+#tSwap{width:14vh;height:14vh;right:calc(max(3vw,env(safe-area-inset-right)) + 24vh);bottom:38vh}
+#tReload{width:11vh;height:11vh;right:calc(max(3vw,env(safe-area-inset-right)) + 38vh);bottom:30vh}
+#tPause{width:11vh;height:11vh;left:max(2vw,env(safe-area-inset-left));top:9vh;border-radius:12px}
+#tHint{position:absolute;left:50%;top:22vh;transform:translateX(-50%);color:#fff;font-size:clamp(13px,3.2vh,19px);background:rgba(0,0,0,.45);padding:6px 16px;border-radius:20px;white-space:nowrap;transition:opacity .6s}
+#rotate{position:fixed;inset:0;z-index:20;display:none;background:#0b0b0b;color:#ffb627;font-size:22px;font-weight:bold;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+#rotate i{font-style:normal;font-size:64px;animation:rot 1.6s ease-in-out infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){body.touch #rotate{display:flex}}
+.touchOnly{display:none}
+body.touch .touchOnly{display:grid}
+body.touch .keysOnly{display:none}
+@media (max-height:520px){
+  h1{font-size:44px}h2{font-size:34px}.sub{font-size:14px;margin:4px 0 12px}.big{font-size:18px;margin:2px 0 12px}
+  .controls{font-size:12px;gap:3px 16px;padding:8px 16px;margin-bottom:12px}
+  button{font-size:15px;padding:9px 16px}
+  #menu>div[style*="display:flex"]{flex-wrap:wrap;justify-content:center;gap:8px!important;max-width:96vw}
+  .best{margin-top:8px;font-size:12px}
+}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
+<div id="touchUI">
+  <div class="tb" id="tPause"><i>⏸</i></div>
+  <div class="tb" id="tReload"><i>↻</i>تعبئة</div>
+  <div class="tb" id="tSwap"><i>⇄</i>تبديل</div>
+  <div class="tb" id="tZoom"><i>⊕</i>زووم</div>
+  <div class="tb" id="tRocket"><i>🚀</i>صاروخ</div>
+  <div class="tb" id="tFire"><i>✹</i>رمي</div>
+  <div id="tHint">اسحب إصبعك بالشاشة حتى تصوّب</div>
+</div>
+<div id="rotate"><i>📱</i>لف الموبايل بالعرض حتى تلعب</div>
+
 <div id="menu" class="screen">
   <h1>خط النار</h1>
   <div class="sub">المرحلة ١ — الساحل (نهار) · اصمد بموقعك وصدّ الإنزال</div>
-  <div class="controls">
+  <div class="controls keysOnly">
     <b>الماوس</b><span>تصويب</span>
     <b>L</b><span>رمي (أو كليك يسار)</span>
     <b>A</b><span>صاروخ (للدبابات والطيارات)</span>
@@ -38,13 +79,21 @@ button:active{transform:translateY(3px);box-shadow:0 2px 0 #6d2208}
     <b>العتاد</b><span>رشاش ١٠٠ طلقة — كل صندوق تموين +١٠٠</span>
     <b>طيارة التموين</b><span>ترمي صناديق بالمظلة — اضربها تدخل للجعبة</span>
   </div>
+  <div class="controls touchOnly">
+    <b>اسحب بإصبعك</b><span>بأي مكان بالشاشة حتى تحرّك التصويب</span>
+    <b>رمي</b><span>الزر الأحمر الكبير — خلّي إصبعك عليه</span>
+    <b>صاروخ</b><span>للدبابات والطيارات والسفن</span>
+    <b>زووم</b><span>قناص — خلّي إصبعك عليه</span>
+    <b>تبديل</b><span>رشاش ← صواريخ ← قناص</span>
+    <b>العتاد</b><span>رشاش ١٠٠ طلقة — كل صندوق تموين +١٠٠</span>
+  </div>
   <div style="display:flex;gap:16px"><button id="startBtn">ابدأ — الساحل نهار</button><button id="nightBtn" style="background:#2b3f73;box-shadow:0 5px 0 #141f3d">الساحل ليل</button><button id="desertBtn" style="background:#a86b2a;box-shadow:0 5px 0 #5a3510">الصحراء</button><button id="forestBtn" style="background:#3f6b2f;box-shadow:0 5px 0 #1e3a14">الغابة</button><button id="seaBtn" style="background:#1f5f8a;box-shadow:0 5px 0 #0e3350">البحر</button><button id="snowBtn" style="background:#7d93a8;box-shadow:0 5px 0 #44566a">الثلج</button></div>
   <div class="best" id="bestMenu"></div>
 </div>
 
 <div id="pause" class="screen hidden">
   <h2>متوقفة</h2>
-  <div class="big">اضغط P حتى تكمل</div>
+  <div class="big"><span class="keysOnly">اضغط P حتى تكمل</span></div>
   <button id="resumeBtn">كمّل</button>
 </div>
 
@@ -1168,9 +1217,10 @@ function togglePause(){if(state==='play'){state='pause';mouseDown=false;keyFire=
 $('startBtn').onclick=()=>startGame(0);$('nightBtn').onclick=()=>startGame(1);$('desertBtn').onclick=()=>startGame(2);$('forestBtn').onclick=()=>startGame(3);$('seaBtn').onclick=()=>startGame(4);$('snowBtn').onclick=()=>startGame(5);$('againBtn').onclick=()=>startGame(level);$('winAgainBtn').onclick=()=>startGame(LEVELS[level+1]?level+1:0);$('resumeBtn').onclick=togglePause;
 $('bestMenu').textContent=bestTxt();
 
-cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;});
+function TOUCH_SYN(e){return document.body.classList.contains('touch')&&(e.sourceCapabilities?e.sourceCapabilities.firesTouchEvents:true);}
+cv.addEventListener('mousemove',e=>{if(TOUCH_SYN(e))return;const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;});
 cv.addEventListener('mousedown',e=>{
-  if(state!=='play')return;
+  if(state!=='play'||TOUCH_SYN(e))return;
   if(e.button===0){mouseDown=true;if(weapon==='sniper')fireSniper();if(weapon==='cannon'&&cannonCd<=0)fireCannon();}
   if(e.button===2)rmb=true;
 });
@@ -1194,6 +1244,35 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(e.key==='Shift')shiftK=false;if(e.code==='KeyL')keyFire=false;if(e.code==='KeyO'){keyZoom=false;if(prevWeapon!=='sniper'&&state==='play')setWeapon(prevWeapon);}});
 addEventListener('blur',()=>{if(state==='play')togglePause();});
+
+/* ===== touch controls ===== */
+const TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0||/[?&]m\b/.test(location.search);
+if(TOUCH)document.body.classList.add('touch');
+function goFull(){if(!TOUCH)return;try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){const r=f.call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}}catch(e){}}
+['startBtn','nightBtn','desertBtn','forestBtn','seaBtn','snowBtn','againBtn','winAgainBtn','resumeBtn'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',goFull);});
+function touchUIUpdate(){const on=TOUCH&&state==='play';$('touchUI').classList.toggle('on',on);
+  if(on){$('tZoom').style.display=$('tReload').style.display='flex';$('tReload').style.opacity=weapon==='sniper'?1:.45;$('tZoom').classList.toggle('down',keyZoom);}}
+function hold(id,down,up){const el=$(id);let pid=null;
+  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(pid!==null)return;pid=e.pointerId;try{el.setPointerCapture(pid);}catch(_){}el.classList.add('down');initAudio();if(AC&&AC.state==='suspended')AC.resume();down();});
+  const end=e=>{if(e.pointerId!==pid)return;pid=null;el.classList.remove('down');up&&up();};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);}
+hold('tFire',()=>{if(state!=='play')return;mouseDown=true;if(weapon==='sniper')fireSniper();if(weapon==='cannon'&&cannonCd<=0)fireCannon();},()=>{mouseDown=false;});
+hold('tRocket',()=>{if(state==='play'&&cannonCd<=0)fireCannon();});
+hold('tSwap',()=>{if(state!=='play')return;keyZoom=false;const i=WL.indexOf(weapon);setWeapon(WL[(i+1)%3]);prevWeapon=weapon;});
+hold('tReload',()=>{if(state==='play')reloadSniper();});
+hold('tZoom',()=>{if(state!=='play'||keyZoom)return;keyZoom=true;if(weapon!=='sniper'){prevWeapon=weapon;setWeapon('sniper');}else prevWeapon='sniper';},()=>{keyZoom=false;if(prevWeapon!=='sniper'&&state==='play')setWeapon(prevWeapon);});
+hold('tPause',()=>{if(state==='play')togglePause();});
+// aim: relative drag anywhere that is not a button
+const aimP=new Map();let hintT=0;
+function aimDown(e){if(!TOUCH||state!=='play'||e.pointerType==='mouse')return;aimP.set(e.pointerId,{x:e.clientX,y:e.clientY});e.preventDefault();}
+function aimMove(e){const p=aimP.get(e.pointerId);if(!p)return;e.preventDefault();const z=(weapon==='sniper'&&keyZoom)?.45:1.35;
+  mx=clamp(mx+(e.clientX-p.x)*z,0,W);my=clamp(my+(e.clientY-p.y)*z,0,H);p.x=e.clientX;p.y=e.clientY;if(++hintT>12)$('tHint').style.opacity=0;}
+function aimUp(e){aimP.delete(e.pointerId);}
+addEventListener('pointerdown',aimDown,{passive:false});addEventListener('pointermove',aimMove,{passive:false});addEventListener('pointerup',aimUp);addEventListener('pointercancel',aimUp);
+addEventListener('touchmove',e=>{if(state==='play')e.preventDefault();},{passive:false});
+setInterval(touchUIUpdate,150);
+const _sg0=startGame;startGame=function(lv){_sg0(lv);if(TOUCH){mx=W/2;my=H*.45;hintT=0;$('tHint').style.opacity=1;}touchUIUpdate();};
+if(TOUCH)addEventListener('resize',()=>{if(innerHeight>innerWidth&&state==='play')togglePause();});
 requestAnimationFrame(loop);
 </script>
 </body>
