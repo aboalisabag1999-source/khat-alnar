@@ -1246,7 +1246,7 @@ addEventListener('keyup',e=>{if(e.key==='Shift')shiftK=false;if(e.code==='KeyL')
 addEventListener('blur',()=>{if(state==='play')togglePause();});
 
 /* ===== touch controls ===== */
-const TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0||/[?&]m\b/.test(location.search);
+const TOUCH=/[?&]pc\b/.test(location.search)?false:(/[?&]m\b/.test(location.search)||(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches));
 if(TOUCH)document.body.classList.add('touch');
 function goFull(){if(!TOUCH)return;try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){const r=f.call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}}catch(e){}}
 ['startBtn','nightBtn','desertBtn','forestBtn','seaBtn','snowBtn','againBtn','winAgainBtn','resumeBtn'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',goFull);});
