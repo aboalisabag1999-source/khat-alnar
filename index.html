@@ -114,7 +114,7 @@ body.touch .keysOnly{display:none}
 </div>
 
 <script>
-const __IMGS=[];{const _I=window.Image;window.Image=function(w,h){const i=new _I(w,h);__IMGS.push(i);return i;};}
+const __IMGS=[],__LAZY=[];{const _I=window.Image;window.Image=function(w,h){const i=new _I(w,h);__IMGS.push(i);return i;};}
 'use strict';
 /* ================= setup ================= */
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');const LAY=document.createElement('canvas'),lctx=LAY.getContext('2d');let flares=[],flareT=0,level=0;
@@ -175,7 +175,7 @@ function tone(f0,f1,dur,type,gain,delay=0){
   const g=AC.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
   o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02);
 }
-const ASRC={"boom": "a/2e1bfa5494.mp3", "boom2": "a/69e15e15d6.mp3", "mg": "a/f0ae8c6649.mp3", "music": "a/c13e45415b.ogg", "reload": "a/d4f03ea97b.mp3", "rocket": "a/59a66a89ba.mp3", "sniper": "a/ae2280b797.mp3"};
+const ASRC={"boom": "a/2e1bfa5494.mp3", "boom2": "a/69e15e15d6.mp3", "mg": "a/f0ae8c6649.mp3", "music": "a/49e4dd714a.mp3", "reload": "a/d4f03ea97b.mp3", "rocket": "a/59a66a89ba.mp3", "sniper": "a/ae2280b797.mp3"};
 const ABUF={};let musicSrc=null,musicGain=null;
 function loadSounds(){Object.keys(ASRC).forEach(n=>{(ASRC[n].startsWith('data:')?Promise.resolve():fetch(ASRC[n]).then(r=>r.arrayBuffer()).then(b=>{ASRC[n]={buf:b};})).then(()=>{if(ASRC[n].buf)return AC.decodeAudioData(ASRC[n].buf);const b64=ASRC[n].split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return AC.decodeAudioData(u.buffer);}).then(buf=>{ABUF[n]=buf;if(n==='music'&&state==='play')startMusic();}).catch(()=>{});});}
 function play(n,gain=1,rv=.06,delay=0){const b=ABUF[n];if(!AC||!b)return false;const t=AC.currentTime+delay;
@@ -524,12 +524,12 @@ function update(dt){
 }
 
 /* ================= render: background ================= */
-const BGIMG=new Image();BGIMG.src="a/902ad46a98.webp";
-const BGNIGHT=new Image();BGNIGHT.src="a/f99c0cb1be.webp";
-const BGSEA=new Image();BGSEA.src="a/5b00650452.webp";
-const BGSNOW=new Image();BGSNOW.src="a/c9f97b00c4.webp";
-const BGFOREST=new Image();BGFOREST.src="a/0099fbac69.webp";
-const BGDESERT=new Image();BGDESERT.src="a/0bd627905b.webp";
+const BGIMG=new Image();BGIMG.src="a/579d5ce4cb.webp";
+const BGNIGHT=new Image();__LAZY.push([BGNIGHT,"a/f99c0cb1be.webp"]);
+const BGSEA=new Image();__LAZY.push([BGSEA,"a/ea7c740e38.webp"]);
+const BGSNOW=new Image();__LAZY.push([BGSNOW,"a/ade0c37e1c.webp"]);
+const BGFOREST=new Image();__LAZY.push([BGFOREST,"a/ff74ea34b3.webp"]);
+const BGDESERT=new Image();__LAZY.push([BGDESERT,"a/fd8d728d99.webp"]);
 const LEVELS=[{name:'الساحل — نهار',bg:BGIMG,night:false,sea:true,fleet:[.541,.691,.814]},{name:'الساحل — ليل',bg:BGNIGHT,night:true,sea:true,fleet:[.557,.37,.946]},{name:'الصحراء',bg:BGDESERT,night:false,sea:false,fleet:[]},{name:'الغابة',bg:BGFOREST,night:false,sea:false,forest:true,fleet:[]},{name:'البحر',bg:BGSEA,night:false,sea:true,ocean:true,fleet:[.40,.46,.55]},{name:'الثلج',bg:BGSNOW,night:false,sea:false,snow:true,fleet:[]}];
 const FLAKES=[];for(let i=0;i<220;i++)FLAKES.push({x:Math.random(),y:Math.random(),r:Math.random(),s:.5+Math.random(),ph:Math.random()*6.28});
 function drawSnow(front){if(!LEVELS[level].snow)return;ctx.save();ctx.fillStyle='#fff';const n=front?60:FLAKES.length;for(let i=0;i<n;i++){const f=FLAKES[i],big=front?1:0;const sp=(front?.16:.06)*f.s,x=((f.x+Math.sin(time*.7+f.ph)*.02+time*.015*f.s)%1)*W,y=((f.y+time*sp)%1)*H;ctx.globalAlpha=front?.85:.35+.4*f.r;circ(x,y,(front?2.2+2.5*f.r:.8+1.4*f.r)*K);}ctx.restore();}
@@ -838,7 +838,7 @@ function drawParticles(){
 /* ---------- weapon images (assets/*.png) ---------- */
 const WIMG={};
 const WSPEC={mg:{h:.37,tip:[559,48],tip2:null},sniper:{h:.36,tip:[325,86],tip2:null},cannon:{h:.39,tip:[284,16],tip2:[159,107]}};
-const WSRC={"mg": "a/c83d505c43.webp", "sniper": "a/4dcf70fe12.webp", "cannon": "a/693575a3ad.webp"};
+const WSRC={"mg": "a/c4cd93c01e.webp", "sniper": "a/49c651590d.webp", "cannon": "a/52073e2b87.webp"};
 ['mg','sniper','cannon'].forEach(n=>{const im=new Image();im.src=WSRC[n];WIMG[n]=im;});
 function imgReady(n){const im=WIMG[n];return im&&im.complete&&im.naturalWidth>0;}
 function imgGeom(n=weapon){
@@ -1278,9 +1278,12 @@ if(TOUCH)addEventListener('resize',()=>{if(innerHeight>innerWidth&&state==='play
 /* ===== loading gate ===== */
 {const btns=[...document.querySelectorAll('#menu button')];btns.forEach(b=>{b.disabled=true;b.style.opacity=.45;});
  const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
- const tick=()=>{const tot=__IMGS.length,ok=__IMGS.filter(i=>i.complete).length,p=tot?Math.round(ok/tot*100):100;
+ const tick=()=>{const ims=__IMGS.filter(i=>i.src),tot=ims.length,ok=ims.filter(i=>i.complete).length,p=tot?Math.round(ok/tot*100):100;
    $('loadBar').style.width=p+'%';$('loadTxt').textContent='جاري تحميل اللعبة… '+ar(p)+'٪';
-   if(ok>=tot){btns.forEach(b=>{b.disabled=false;b.style.opacity=1;});$('loadBox').style.display='none';}else setTimeout(tick,200);};tick();}
+   if(ok>=tot){btns.forEach(b=>{b.disabled=false;b.style.opacity=1;});$('loadBox').style.display='none';setTimeout(()=>__LAZY.forEach(([i,u])=>{if(!i.src)i.src=u;}),300);}else setTimeout(tick,200);};tick();
+ const _sg1=startGame;startGame=function(lv){const L=LEVELS[typeof lv==='number'?lv:0].bg,z=__LAZY.find(x=>x[0]===L);if(z&&!L.src)L.src=z[1];
+   if(L.complete&&L.naturalWidth)return _sg1(lv);$('loadBox').style.display='';$('loadBar').style.width='60%';$('loadTxt').textContent='جاري تحميل المرحلة…';
+   const go=()=>{$('loadBox').style.display='none';_sg1(lv);};L.addEventListener('load',go,{once:true});L.addEventListener('error',go,{once:true});};}
 requestAnimationFrame(loop);
 </script>
 </body>
